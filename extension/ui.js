@@ -19,7 +19,7 @@ globalThis.SearchTrailUI=function(root,call,{onClose=()=>{},popup=false,css=true
   trailControls.append(earlier,allTrail,currentPath);trailPage.append(trailControls);
   const tree=el("ul","tree");trailPage.append(tree);
   const bookmarkCurrent=el("button","primary","☆ Save this page");bookmarksPage.append(bookmarkCurrent);
-  bookmarksPage.append(el("p","muted","SearchTrail bookmarks are saved locally, separately from Safari bookmarks. They stay saved when you delete history."));
+  bookmarksPage.append(el("p","muted","SearchTrail bookmarks are saved locally, separately from browser bookmarks. They stay saved when you delete history."));
   const bookmarkQuery=el("input");bookmarkQuery.type="search";bookmarkQuery.placeholder="Find a bookmark…";bookmarkQuery.setAttribute("aria-label","Search bookmarks");
   const bookmarkList=el("ul","visits");bookmarksPage.append(bookmarkList);
   const query=el("input");query.type="search";query.placeholder="Find a page or website…";query.setAttribute("aria-label","Search recorded visits");
@@ -162,7 +162,7 @@ globalThis.SearchTrailUI=function(root,call,{onClose=()=>{},popup=false,css=true
   placement.onchange=()=>action(()=>call({type:"SETTINGS",placement:placement.value}));
   clearance.onchange=()=>action(()=>call({type:"SETTINGS",clearance:Number(clearance.value)}));
   exclude.onclick=()=>action(async()=>{await call({type:"EXCLUDE"});await refresh();});
-  clear.onclick=()=>action(async()=>{if(confirm("Delete all SearchTrail history and paths? Safari History will not change.")){await call({type:"CLEAR"});await refresh();}});
+  clear.onclick=()=>action(async()=>{if(confirm("Delete all SearchTrail history and paths? Your browser keeps its own history.")){await call({type:"CLEAR"});await refresh();}});
   importBtn.onclick=()=>file.click();
   file.onchange=()=>action(async()=>{
     const selected=file.files[0];if(!selected)return;

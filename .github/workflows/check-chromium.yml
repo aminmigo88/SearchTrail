@@ -1,0 +1,26 @@
+name: Check SearchTrail in Chromium
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run check && npm test
+      - run: python3 scripts/build-chromium.py
+      - run: npx playwright install --with-deps --no-shell chromium
+      - run: node tests/chromium-smoke.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SearchTrail-Chromium-WebExtension
+          path: dist/SearchTrail-*-chromium.zip
+          if-no-files-found: error
+          retention-days: 30

@@ -4,7 +4,7 @@
    seg:<id> = {ids,parent,kids,open} a trail segment of at most SEG nodes (tree view)
    idx      = {v,days,count} list of day buckets and total visit count */
 "use strict";
-const B = browser, C = SearchTrailCore, L = B.storage.local;
+const B = globalThis.browser ?? globalThis.chrome, C = SearchTrailCore, L = B.storage.local;
 const DEFAULTS = {paused:false, interceptGoogle:true, excludedHosts:[], placement:"bottom-right", clearance:16, menuHidden:false, blockPopups:true, popupAllowedHosts:[]};
 const SEG = 250, TREE_BUDGET = 1000, TREE_SHOW = 300, MAX_ANCESTORS = 150, TAB_MEMORY = 100, PAGE = 100;
 // recovered: interrupted delete/clear journals were checked in this background lifetime.
@@ -60,7 +60,7 @@ const segOf = n => n.seg || n.rootId || n.id;
 const row = n => [n.id, Number(n.at)||0, String(n.title||""), n.url, n.rootId||n.id];
 const id = () => crypto.randomUUID();
 async function state(tabId) {
-  if (!B.storage.session) throw Error("SearchTrail requires Safari 16.4 or newer.");
+  if (!B.storage.session) throw Error("This browser must support extension session storage to track tabs.");
   return (await B.storage.session.get(stateKey(tabId)))[stateKey(tabId)] || {};
 }
 async function putState(tabId,s) { await B.storage.session.set({[stateKey(tabId)]:s}); }
@@ -518,10 +518,20 @@ function popupMessage(m,s) {
   if(m.type==="POPUP_NOTE")B.tabs.sendMessage(tabId,{type:"POPUP_BLOCKED"},{frameId:0})?.catch?.(()=>{});
   return {};
 }
-B.runtime.onMessage.addListener((m,s)=>{
+function receiveMessage(m, s) {
   if(m&&["TAP","FRESH_TAB","POPUP_NOTE"].includes(m.type))return Promise.resolve({ok:true,data:popupMessage(m,s)});
   return queue(()=>handle(m,s)).then(data=>({ok:true,data}),e=>({ok:false,error:e.message||String(e)}));
-});
+}
+// Chromium versions differ in whether onMessage accepts a returned Promise.
+// The callback form keeps the channel open until the serialized write finishes.
+if (B.runtime.getManifest?.().manifest_version === 3) {
+  B.runtime.onMessage.addListener((message, sender, respond) => {
+    receiveMessage(message, sender).then(respond, error => respond({ok: false, error: String(error)}));
+    return true;
+  });
+} else {
+  B.runtime.onMessage.addListener(receiveMessage);
+}
 B.tabs.onCreated.addListener(tab=>{
   if(tab.incognito)return;
   if(Date.now()<creatingUntil)ourTabs.set(tab.id,Date.now());
