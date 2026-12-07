@@ -1,8 +1,6 @@
 name: Check SearchTrail in Chromium
 on:
   workflow_dispatch:
-  push:
-    branches: [codex/samsung-internet-port]
 permissions:
   contents: read
 jobs:
