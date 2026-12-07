@@ -2,6 +2,18 @@
 
 Tap the floating arrow to return directly to the page that led here. Tap the separate ☰ button for a branching trail, saved history, bookmarks and settings. Holding the arrow is still an optional shortcut. Sources can be any permitted HTTP/HTTPS website.
 
+## Firefox for Android
+
+SearchTrail uses the floating return arrow and trail menu on permitted webpages. The Firefox build runs on Android Firefox 142 or newer, keeps browsing data on the device, and disables the extension in private browsing. It tracks links it opens itself, including Google results. Firefox for Android doesn't expose the opener tab for all new tabs. A link opened through Firefox's own long-press menu may therefore start a new trail.
+
+Build the XPI with `python3 scripts/build_webextension.py firefox`. The output is `dist/SearchTrail-0.3.5-firefox-android-unsigned.xpi` for this version. Run `npx --yes web-ext@10.9.0 lint -s dist/firefox --warnings-as-errors` to validate it.
+
+- **Regular Firefox, permanent install.** Submit the XPI to [Mozilla Add-on Developer Hub](https://addons.mozilla.org/developers/addon/submit/distribution), choosing **On your own** for private distribution. Download the signed XPI. On the phone, open **Settings → About Firefox**, tap the Firefox logo five times, then go back to **Settings → Install Extension from File** and select the signed XPI. Open a fresh website to see the controls.
+- **Temporary development install on regular Firefox.** Use `web-ext run --source-dir dist/firefox --target firefox-android --firefox-apk org.mozilla.firefox` from an ADB-connected computer. [Mozilla's Android development guide](https://extensionworkshop.com/documentation/develop/developing-extensions-for-firefox-for-android/).
+- **Video Assistant** is a separate, optional [Firefox Android add-on by SURTUR](https://addons.mozilla.org/firefox/addon/video-assistant-gestures/). Install it from Mozilla to get floating playback controls alongside SearchTrail.
+
+The Firefox Android workflow validates the XPI and exercises navigation, local bookmarks and Video Assistant in the release Firefox app on an Android emulator.
+
 ## Samsung Internet for Android
 
 The Android port starts with the same SearchTrail code as Safari. A Chromium Manifest V3 build is available for compatibility testing. Samsung's Android extension program supplies its own onboarding documentation and packaging tools. Samsung Internet installation, Secret Mode isolation, and phone behavior still need verification. The Chromium ZIP is a development build for desktop testing.
