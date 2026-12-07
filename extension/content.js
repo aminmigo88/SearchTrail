@@ -53,7 +53,6 @@
     for(let n=a,i=0;n instanceof Element&&i<4;n=n.parentElement,i++){const cs=getComputedStyle(n);if(Number(cs.opacity)<.05||cs.visibility==="hidden")return true;}
     return false;
   }
-  const POPUP_ICON='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3" stroke="#1a6dff" stroke-width="1.8"/><path d="M3 8.5h18" stroke="#1a6dff" stroke-width="1.8"/><path d="M9.5 11.5l5 5M14.5 11.5l-5 5" stroke="#e5484d" stroke-width="2.4"/></svg>';
   let noteTimer;
   function showPopupNote() {
     mount();if(!note)return;
@@ -106,7 +105,8 @@
     dock=document.createElement("div");dock.className="dock";
     menuButton=document.createElement("button");menuButton.className="launcher menu-launcher";menuButton.textContent="☰";menuButton.title="Open SearchTrail menu";
     menuButton.setAttribute("aria-label","Open SearchTrail menu");menuButton.setAttribute("aria-expanded","false");
-    note=document.createElement("div");note.className="popup-note";note.setAttribute("role","status");note.setAttribute("aria-label","Pop-up blocked");note.innerHTML=POPUP_ICON;
+    note=document.createElement("div");note.className="popup-note";note.setAttribute("role","status");note.setAttribute("aria-label","Pop-up blocked");
+    note.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3" stroke="#1a6dff" stroke-width="1.8"/><path d="M3 8.5h18" stroke="#1a6dff" stroke-width="1.8"/><path d="M9.5 11.5l5 5M14.5 11.5l-5 5" stroke="#e5484d" stroke-width="2.4"/></svg>';
     dock.append(menuButton,button,note);shadow.append(dock);applyMenuState();
     let mstart=null,mswipe=false,msuppress=0;
     const towardEdge=dx=>edgeRight()?dx:-dx;
