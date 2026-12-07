@@ -1,5 +1,6 @@
 "use strict";
 (async()=>{
+  const browser = globalThis.browser ?? globalThis.chrome;
   try {
     const [tab]=await browser.tabs.query({active:true,currentWindow:true});
     if(!tab)throw Error("Open a website first.");

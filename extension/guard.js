@@ -4,6 +4,7 @@
    (window.open) and link clicks made by scripts that would open another website are
    stopped here; tabs that still get through are closed by background.js. */
 (function () {
+  const browser = globalThis.browser ?? globalThis.chrome;
   if(globalThis.__searchTrailGuard || browser.extension?.inIncognitoContext)return;
   globalThis.__searchTrailGuard=true;
   const C=SearchTrailCore,isTop=window.top===window;
@@ -59,18 +60,16 @@
     e.preventDefault();e.stopImmediatePropagation();blocked();
   },true);
   // Runs in the page itself: window.open asks first and gets null when the pop-up is blocked.
-  function pageHook() {
-    const nativeOpen=window.open,dispatch=EventTarget.prototype.dispatchEvent,Ev=CustomEvent,doc=document,toJSON=JSON.stringify;
-    window.open=function open(url,target,features) {
-      const ok=dispatch.call(doc,new Ev("searchtrail:open",{cancelable:true,detail:toJSON([String(url??""),target==null?"_blank":String(target)])}));
-      return ok?nativeOpen.apply(this,arguments):null;
-    };
+  // Safari loads the hook definition in this isolated world. The Chromium build
+  // registers the same hook directly in the page world at document start.
+  if (typeof searchTrailPageHook === "function") {
+    try {
+      const script = document.createElement("script");
+      script.textContent = "(" + searchTrailPageHook + ")();";
+      (document.documentElement || document.head)?.append(script);
+      script.remove();
+    } catch {}
   }
-  try {
-    const script=document.createElement("script");
-    script.textContent="("+pageHook+")();";
-    (document.documentElement||document.head)?.append(script);script.remove();
-  } catch {}
   // A freshly opened tab reports at once, so a pop-up can be closed before it finishes loading.
   if(isTop&&history.length<=2)browser.runtime.sendMessage({type:"FRESH_TAB"}).catch(()=>{});
 })();

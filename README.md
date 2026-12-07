@@ -2,6 +2,23 @@
 
 Tap the floating arrow to return directly to the page that led here. Tap the separate ☰ button for a branching trail, saved history, bookmarks and settings. Holding the arrow is still an optional shortcut. Sources can be any permitted HTTP/HTTPS website.
 
+## Samsung Internet for Android
+
+The Android port starts with the same SearchTrail code as Safari. A Chromium Manifest V3 build is available for compatibility testing. Samsung's Android extension program supplies its own onboarding documentation and packaging tools. Samsung Internet installation, Secret Mode isolation, and phone behavior still need verification. The Chromium ZIP is a development build for desktop testing.
+
+[Samsung Internet Extensions program](https://developer.samsung.com/browser/android/extension-guide.html) · [Partner application](https://developer.samsung.com/partner/SamsungInternet/form?formName=Samsung%20Internet%20Extension%20For%20Partners)
+
+Build the unpacked extension and ZIP with Python 3. The browser test uses the project’s Playwright dependency and a disposable Chromium profile.
+
+```sh
+python3 scripts/build-chromium.py
+npm ci
+npx playwright install chromium
+node tests/chromium-smoke.cjs
+```
+
+To try it on desktop Chromium, enable Developer mode on the Extensions page, choose **Load unpacked**, and select `dist/chromium`. The zip is under `dist/`. The test exercises real tab activation, same-tab returns, bookmarks and the pop-up guard. Samsung's program will need to confirm its support for content scripts, tab events and identity, extension messaging, background lifetime and session storage before phone packaging.
+
 ## New in 0.3.5
 
 - **Zoom:** the buttons step aside while you pinch-zoom into a page and come back when you zoom back out. An open menu closes when you zoom in. (Safari zooms the whole page, including anything an extension adds, so the buttons cannot simply keep their size.)

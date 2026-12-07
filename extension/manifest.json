@@ -37,6 +37,7 @@
       ],
       "js": [
         "core.js",
+        "page-hook.js",
         "guard.js"
       ],
       "run_at": "document_start",

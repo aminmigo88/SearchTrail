@@ -1,5 +1,6 @@
 "use strict";
 (function () {
+  const browser = globalThis.browser ?? globalThis.chrome;
   if(window.top!==window || globalThis.__searchTrailLoaded || browser.extension?.inIncognitoContext)return;
   globalThis.__searchTrailLoaded=true;
   const C=SearchTrailCore;
